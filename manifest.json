@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "adii9669.island",
+  "name": "Omarchy Island",
+  "version": "1.0.0",
+  "author": "Adii9669",
+  "description": "Edge-attached media controls and reusable island panels for Omarchy",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Omarchy Island",
+    "description": "Media sessions",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaultSection": "centerEnd"
+  }
+}
