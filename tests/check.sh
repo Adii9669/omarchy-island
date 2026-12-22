@@ -5,7 +5,7 @@ omarchy plugin validate "$PWD"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/tests"
-cp *.qml Metadata.js "$tmp/tests/"
+cp BarWidget.qml MediaDropdown.qml Metadata.js "$tmp/tests/"
 cp tests/shell.qml "$tmp/tests/"
 ln -s "${OMARCHY_PATH:-/usr/share/omarchy}/shell/"{Ui,Commons,services} "$tmp/tests/"
 cp tests/WindowStub.qml "$tmp/tests/"
@@ -14,6 +14,7 @@ sed -i -e "/id: root/a\    property var mockPlayers: []" -e "s/Mpris.players.val
 sed -i "/id: root/a\    readonly property int rowCount: sources.count" "$tmp/tests/BarWidget.qml"
 sed -i "/Repeater {/a\                    id: sources" "$tmp/tests/BarWidget.qml"
 sed -i "s/duration: Style.duration(.*)/duration: 0/" "$tmp/tests/MediaDropdown.qml"
+PATH="$PATH:/usr/lib/qt6/bin"
 for file in *.qml; do qmlformat "$file" >/dev/null; done
 XDG_RUNTIME_DIR="$tmp" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 20 qs -p "$tmp/tests" 2>&1 | tee "$tmp/log" | while read -r line; do
   echo "$line"

@@ -1,16 +1,44 @@
 # Omarchy Island
 
-A media widget for Omarchy with a dropdown that opens from the nearest bar edge. The curved corners join the panel to a solid or glassy bar. A transparent bar gets a separate themed card with a border. Motion follows the shell animation setting.
+Island gives Omarchy’s bar widgets curved dropdowns that meet the bar edge. It follows your layout, theme, bar position and animation settings. A transparent bar gets floating cards with borders.
 
 ## Install
 
-Review the repository first. [Omarchy shell plugins](https://omarchy.org/manual/shell-plugins/) run inside your desktop shell with your user permissions.
+Use the packaged Omarchy shell with support for full bars at `/usr/share/omarchy/shell/plugins/bar`. Review the repository first. [Omarchy shell plugins](https://omarchy.org/manual/shell-plugins/) run with your user permissions.
 
 ```sh
 omarchy plugin add https://github.com/Adii9669/omarchy-island.git --enable
 ```
 
-Start playback in an MPRIS player to reveal the widget. Click to open or close, right-click to play or pause, middle-click for the next track, and scroll to skip tracks. Select a source inside the dropdown to control it. The widget hides when there are no eligible players.
+Omarchy selects Island as the bar without asking for a widget position. Island displays a single player in the existing Omarchy media slot. It also recognizes media clones and older Island entries. If there’s no player, Island displays one in `centerEnd` beside the clock during playback. To set a permanent position, place `omarchy.media` using Omarchy’s bar controls.
+
+Start playback in an MPRIS player. Click the widget to open or close it, right-click to play or pause, middle-click for the next track, and scroll to skip tracks. Select a source inside the dropdown to control it.
+
+### Upgrade from the music-only version
+
+Disable version 1 before updating so Omarchy removes its old widget entry. If you previously added Island imports to cloned widgets by hand, undo those edits before removing the plugin.
+
+```sh
+omarchy plugin disable adii9669.island
+omarchy plugin update adii9669.island
+omarchy plugin enable adii9669.island
+```
+
+## Restore the default bar
+
+Run `omarchy plugin disable adii9669.island` to switch back temporarily, or uninstall directly with the following command.
+
+```sh
+omarchy plugin remove adii9669.island
+```
+
+Omarchy returns to its built-in bar with your saved widgets, positions and settings. The extra player disappears if you had no media widget. If you used another custom bar, select it again with `omarchy bar use <id>`. Remove any optional Hyprland rules you added manually.
+
+## Widget coverage
+
+Island uses Omarchy’s installed bar and adapts enabled widgets in memory. It leaves the original files and saved layout alone. The clock, weather, network, Bluetooth, audio, power, tray and other standard dropdowns pick up the design automatically.
+
+Compatible plugins that declare `KeyboardPanel` or `PopupCard` directly in their widget or load a sibling `Panel.qml` can use the same styling. Widgets without dropdowns, separate windows such as Clipboard Hub, and custom menus keep their own appearance. If a widget cannot be adapted, Island keeps its original component. These panels adapt Omarchy’s [MIT-licensed shell UI](https://github.com/basecamp/omarchy/tree/master/shell/Ui).
 
 ## Glassy bars
 
@@ -28,22 +56,10 @@ end
 
 The backdrop is chosen on opening. Reopen the dropdown after changing workspaces. A faint seam may remain where the compositor blurs two separate surfaces.
 
-## Using the design in another widget
-
-Installation adds one media widget. Other widgets own their own panels. For example, run `omarchy plugin clone omarchy.network` to switch Wi-Fi to an editable local copy. In that copy's Panel.qml add this import alongside the others.
-
-```qml
-import "../adii9669.island" as Island
-```
-
-Change the opening `KeyboardPanel {` to `Island.IslandPanel {` and retain its contents. For compatible pointer-driven PopupCard instances use `Island.MediaDropdown {`. Custom windows such as Clipboard Hub need their own integration. Keep the island folder installed while any copies import it. These components adapt Omarchy's [MIT-licensed shell UI](https://github.com/basecamp/omarchy/tree/master/shell/Ui).
-
-To uninstall, first undo any dependent widget imports and remove the optional layer rules. Then run `omarchy plugin remove adii9669.island`.
-
 ## Privacy and testing
 
-The widget reads local MPRIS metadata and sends playback commands. Titles are visible on the bar and during screen sharing. It does not fetch lyrics, load artwork URLs, read clipboard history, persist tracks, launch commands or edit configuration. The optional keyboard panel requests keyboard focus when opened. Only use it with trusted widgets.
+Island reads local widget code and MPRIS metadata. Track titles are visible during screen sharing. Island adds no network requests or playback history. Existing widgets keep their own behavior and permissions.
 
-Run `bash tests/check.sh` from the repository on Omarchy. It validates the manifest, parses the QML, checks markup-shaped metadata, and cycles the media list 1,000 times with 40 simulated players. At most 32 services are considered. Each displayed field is limited to 256 UTF-16 units. The test asserts zero rows after each close and reports the whole test process's resident memory every 100 cycles.
+Run `bash tests/check.sh` to validate the manifest, parse QML, check markup-shaped metadata and cycle the player 1,000 times with 40 simulated sources. The player considers up to 32 sources and limits each field to 256 UTF-16 units.
 
-The test uses temporary copies, a simulated layer window, zero animation duration and periodic garbage collection. It does not measure graphics memory, compositor behavior or the optional keyboard panel. Before publishing, check all four bar edges, focus dismissal, rapid reopening, player removal, and contrast over both windows and wallpaper on a real desktop.
+Run `bash tests/bar.sh` with Sway installed to test the real Omarchy registry and bar on a temporary headless display. It checks player placement, duplicates, media clones, standard widget components, calendar toggling and restoration. It does not test Hyprland blur, input focus or live audio.

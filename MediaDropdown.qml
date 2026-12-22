@@ -17,6 +17,8 @@ PanelWindow {
     property int padding: Style.spacing.popupPadding
     property int contentWidth: Style.space(280)
     property int contentHeight: Style.space(200)
+    property color borderColor: Commons.Color.popups.border
+    property var borderSpec: floating ? Border.localOrSurfaceSpec("popups", "border", borderColor, Commons.Color.popups.border, Math.max(1, Style.space(2))) : Border.none()
     property bool open: false
     property bool centerOnBar: false
     // "click" — uses HyprlandFocusGrab so clicking outside dismisses the popup.
@@ -34,7 +36,7 @@ PanelWindow {
     readonly property real barThickness: !anchorWindow ? 0 : sideBar ? anchorWindow.width : anchorWindow.height
     readonly property real availableCardWidth: screenW > 0 ? Math.max(120, screenW - (sideBar ? barThickness : 2 * shoulder) - margin * 2) : 0
     readonly property real availableCardHeight: screenH > 0 ? Math.max(120, screenH - (sideBar ? 2 * shoulder : barThickness) - margin * 2) : 0
-    readonly property real verticalContentInset: padding * 2
+    readonly property real verticalContentInset: padding * 2 + Border.top(borderSpec) + Border.bottom(borderSpec)
 
     function fittedContentWidth(width, cap) {
         var desired = Math.max(1, Number(width) || 1);
@@ -163,7 +165,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Style.cornerRadius
             color: Commons.Color.popups.background
-            borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
+            borderSpec: root.borderSpec
         }
         Shape {
             id: outline
@@ -209,10 +211,10 @@ PanelWindow {
         }
         Item {
             id: contentHolder
-            x: root.padding + (root.sideBar ? -card.x : root.shoulder)
-            y: root.padding + (root.sideBar ? root.shoulder : -card.y)
-            width: root.contentWidth - 2 * root.padding
-            height: root.contentHeight - 2 * root.padding
+            x: root.padding + Border.left(root.borderSpec) + (root.sideBar ? -card.x : root.shoulder)
+            y: root.padding + Border.top(root.borderSpec) + (root.sideBar ? root.shoulder : -card.y)
+            width: root.contentWidth - 2 * root.padding - Border.left(root.borderSpec) - Border.right(root.borderSpec)
+            height: root.contentHeight - root.verticalContentInset
             LayoutMirroring.enabled: Commons.I18n.rightToLeft
             LayoutMirroring.childrenInherit: true
         }
