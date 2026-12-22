@@ -10,15 +10,21 @@ Use the packaged Omarchy shell with support for full bars at `/usr/share/omarchy
 omarchy plugin add https://github.com/Adii9669/omarchy-island.git --enable
 ```
 
+Island should appear immediately on a fresh install. **If the bar stays blank or looks unchanged, run `omarchy restart shell`.** No reboot is needed.
+
 Omarchy selects Island as the bar without asking for a widget position. Island displays a single player in the existing Omarchy media slot. It also recognizes media clones and older Island entries. If there’s no player, Island displays one in `centerEnd` beside the clock during playback. To set a permanent position, place `omarchy.media` using Omarchy’s bar controls.
 
 Start playback in an MPRIS player. Click the widget to open or close it, right-click to play or pause, middle-click for the next track, and scroll to skip tracks. Select a source inside the dropdown to control it.
 
-### If the bar went blank after installation
+### Update Island 2.x
 
-Version 2.0.0 could lose the widgets when switching from a running stock bar. Version 2.0.1 restores missing components from the registered widgets in your layout. Update an existing installation with `omarchy plugin update adii9669.island`.
+Omarchy reloads plugins after an update, but Quickshell can keep the previous bar code in memory. When upgrading from 2.0.0, run both steps to load the fix for the blank bar.
 
-To recover without reinstalling, run `omarchy shell shell reloadPlugins`. If the shell is unresponsive or the bar stays blank, run `omarchy restart shell`. To return to the built-in bar while keeping your layout, run `omarchy bar reset`.
+```sh
+omarchy plugin update adii9669.island && omarchy restart shell
+```
+
+If you already updated, run only `omarchy restart shell`. To return to the built-in bar while keeping your widget layout, run `omarchy bar reset`.
 
 ### Upgrade from the music-only version
 
