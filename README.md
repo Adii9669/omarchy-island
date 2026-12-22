@@ -14,6 +14,12 @@ Omarchy selects Island as the bar without asking for a widget position. Island d
 
 Start playback in an MPRIS player. Click the widget to open or close it, right-click to play or pause, middle-click for the next track, and scroll to skip tracks. Select a source inside the dropdown to control it.
 
+### If the bar went blank after installation
+
+Version 2.0.0 could lose the widgets when switching from a running stock bar. Version 2.0.1 restores missing components from the registered widgets in your layout. Update an existing installation with `omarchy plugin update adii9669.island`.
+
+To recover without reinstalling, run `omarchy shell shell reloadPlugins`. If the shell is unresponsive or the bar stays blank, run `omarchy restart shell`. To return to the built-in bar while keeping your layout, run `omarchy bar reset`.
+
 ### Upgrade from the music-only version
 
 Disable version 1 before updating so Omarchy removes its old widget entry. If you previously added Island imports to cloned widgets by hand, undo those edits before removing the plugin.

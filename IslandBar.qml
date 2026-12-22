@@ -48,12 +48,51 @@ Stock.Bar {
         function onWidgetsChanged() { island.refreshWidgets() }
     }
     onCatalogChanged: refreshWidgets()
+    onLayoutConfigChanged: if (catalog) refreshWidgets()
+
+    // During a live bar switch Omarchy can pass metadata with null components.
+    // Reopen only the registered widgets placed in the user's layout.
+    property var recovered: Object.create(null)
+    function recoverWidget(id, meta) {
+        const dir = meta.sourceDir
+        if (recovered[id]?.dir === dir) return recovered[id].component
+
+        const record = {dir, component: null}
+        recovered[id] = record
+        try {
+            let name = "manifest.json"
+            if (meta.firstParty && dir.endsWith("/bar/widgets")) {
+                // Shared directory, e.g. omarchy.active-window → ActiveWindow.manifest.json.
+                const parts = id.slice("omarchy.".length).split("-")
+                name = parts.map(s => s[0].toUpperCase() + s.slice(1)).join("") + ".manifest.json"
+            }
+            const manifest = JSON.parse(readFile(dir + "/" + name))
+            const path = manifest.entryPoints?.barWidget
+            if (manifest.id !== id || typeof path !== "string" || !/^[\w./-]+\.qml$/.test(path) ||
+                path.startsWith("/") || path.includes("..")) throw Error("Invalid widget entry point")
+            const component = Qt.createComponent(Util.fileUrl(dir + "/" + path), Component.PreferSynchronous, island)
+            if (component.status !== Component.Ready) throw Error(component.errorString())
+            record.component = component
+        } catch (error) {
+            console.warn("Island: could not restore", id, error)
+        }
+        return record.component
+    }
 
     // Registry snapshots arrive one widget at a time. Keep existing instances
     // alive until their original component is removed or reloaded.
     property var cache: Object.create(null)
     function refreshWidgets() {
         const widgets = Object.assign({}, catalog?.widgets)
+        for (const section of Util.barSections) {
+            for (const {id} of layoutConfig[section] ?? []) {
+                const entry = widgets[id]
+                const meta = entry?.metadata
+                if (!meta?.sourceDir || entry.component?.url || mediaIds.includes(id)) continue
+                const component = recoverWidget(id, meta)
+                if (component) widgets[id] = {component, metadata: meta}
+            }
+        }
         const clones = []
         for (const id in cache) {
             if (!widgets[id]?.component || cache[id].original !== widgets[id].component) {

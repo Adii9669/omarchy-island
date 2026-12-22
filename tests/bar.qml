@@ -34,8 +34,27 @@ ShellRoot {
         plugins.setEnabled(plugin, true)
         if (config.bar.id !== plugin) throw Error("Island did not replace the bar")
         bar = load(plugin, "bar").createObject(stage)
+        // A live switch can deliver a populated registry before the layout,
+        // with only metadata left from widgets on the outgoing bar.
+        const snapshot = {}
+        for (const id of ["omarchy.clock", "omarchy.audio", "omarchy.tray", "omarchy.power"]) {
+            const dir = plugins.installedPlugins[id].__sourceDir
+            snapshot[id] = {component: null, metadata: {firstParty: true, sourceDir: dir}}
+        }
+        registry.widgets = snapshot
         bar.barWidgetRegistry = registry
         bar.barConfig = config.bar
+        Qt.callLater(checkSwitch)
+    }
+
+    function checkSwitch() {
+        if (!bar.moduleWidgets("omarchy.clock")[0]?.displayText || !bar.widgetSpans())
+            throw Error("Blank bar after switching from the stock bar")
+        if (!String(bar.moduleWidgets("omarchy.tray")[0].data).includes("MediaDropdown") ||
+            !String(bar.moduleWidgets("omarchy.audio")[0].data).includes("IslandPanel"))
+            throw Error("Missing Island style after recovery")
+        if (bar.barWidgetRegistry.widgets["omarchy.power"].component || registry.widgets["omarchy.clock"].component)
+            throw Error("Loaded an unplaced widget or modified the host registry")
         const widgets = {}
         const names = ["agents", "audio", "bluetooth", "camera", "clock", "dropbox", "elsewhen",
                        "monitor", "mv7plus", "network", "power", "tailscale", "tray", "weather"]
